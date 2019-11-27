@@ -1,1 +1,1 @@
-Welcome to the Thriver wiki!
+User Manual: [here](https://github.com/mkirsche/Thriver/wiki/User-Manual)
