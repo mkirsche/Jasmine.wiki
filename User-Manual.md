@@ -23,34 +23,48 @@ There are a few optional INFO fields which can be included, if the user wants to
 ## Optional Command Line Arguments
 
 Jasmine has a number of optional parameters to customize the merging for different use cases.  A list of them is below, and a summary of them can be viewed by running the program without any arguments.
-* Merging Requirements: Constraints can be imposed on which pairs of variants are allowed to be merged, apart from looking at 
-    * Distance: Each variant is represented in 2-D space by its breakpoints (start, length).  The distance between two variants is equal to the Euclidean distance between their breakpoint representations.  If the JASMINE_DIST INFO field is present, then that value is used for each individual variant.  Otherwise, if max_dist_linear is specified, that value is used.  If not, the max_dist value is used, or its default value of 1000 if it is left unspecified.
-        * max_dist_linear - a floating point number such that the distance threshold for each variant will be this proportion of its length 
-        * max_dist - a constant integer value such that the distance threshold for every variant will be equal to this value
-    * Sequence identity: For a pair of insertions, in addition to checking distance, the actual content of the sequences can be taken into account by requiring their sequence identity to be above a certain threshold.  If the JASMINE_ID INFO field is present, then this value will be used for each individual variant.  Otherwise, the min_seq_id (default of 0, meaning no sequence identity filtering) will be used as the threshold for all variants.  By default, the Jaccard similarity of the two sequences based on 9-mer content is used, but some of the parameters below allow that to be changed.
-        * min_seq_id - the sequence identity threshold required for two insertions to be merged
-        * k_jaccard - the value of k used for representing sequences as kmer sets for Jaccard similarity calculation
-        * --use_edit_dist - use edit distance as the sequence identity measure instead of Jaccard distance
-* Preprocessing: In addition to performing merging, there is a number of other functions that Jasmine can perform prior to the merging, all of which are optional.
-    * Treating duplications as insertions: With some read technologies, due to their high error rate, there are cases where duplicatons are called as insertions because the sequence identity of the inserted sequence wasn't resolved precisely enough to align to the preceding portion of the reference.  This can be mitigated by taking all duplications and reframing them as insertion calls during merging, allowing them to merge with insertions and converting any applicable merged variants back to duplications afterwards.
-        * --dup_to_ins - perform this preprocessing step
-        * max_dup_length - leave any duplications above this length alone
-    * Marking specific calls: A common use case of structural variant merging is to determine which variants are unique to each particular sample.  When doing so, it is often desirable to filter out variants which are present in other samples, even if their calls in other samples didn't fit the same read support or length requirements, but which still show some evidence.  One way of doing this is to obtain for each sample two separate callsets - a large, sensitive callset, as well as a smaller, specific callset.  Then, to get a callset unique to a given sample with high confidence, the merged results can be used by looking for variants which are supported by that sample's specific callset and none of the other samples' sensitive callsets.  Jasmine allows the user to mark the specific calls in each sample's callset based on length and read support requirements to avoid the need to produce two separate callsets where one is a subset of the other.
-        * --mark_specific - perform this preprocessing step
-        * spec_reads - the number of reads required to be supporting a variant for it to be considered a specific call
-        * spec_len - the minimum length of a variant for it to be considered a specific call
-    * Iris for refining insertion sequences: In addition, Jasmine allows the user to run Iris, a program developed for more precisely resolving the sequences of insertion calls.  It is a separate repository which is used as an optional Jasmine submodule, and usage information for it can be found on its Github page.
-        * --run_iris - perform this preprocessing step
-        * iris_args - any optional command-line arguments that should be used for running Iris, separated by commas
-    * --preprocess_only - run only the preprocessing and not the SV merging itself, which is particularly for generating finalized input files to be used in comparisons to other tools.
-* Additional input files
-    * genome_file - the reference genome used when making the variant calls, required for pre-processing if running Iris or duplication-to-insertion conversion
-    * bam_list - the list of BAM-format alignment files, in the same order as the corresponding VCF files in file_list, required for preprocessing if running Iris
-* Output options
-    * out_dir - the directory where intermediate files go, particularly the outputs of any preprocessing steps
-    * min_support - the minimum number of variants which must be merged into an output variant for it to be output in the merged VCF file
-* System option
-    * threads - the number of threads to use for merging (any preprocessing steps' thread number should be specified separately as indicated above)
+
+### Merging Requirements
+
+Constraints can be imposed on which pairs of variants are allowed to be merged.
+
+* Distance: Each variant is represented in 2-D space by its breakpoints (start, length).  The distance between two variants is equal to the Euclidean distance between their breakpoint representations.  If the JASMINE_DIST INFO field is present, then that value is used for each individual variant.  Otherwise, if max_dist_linear is specified, that value is used.  If not, the max_dist value is used, or its default value of 1000 if it is left unspecified.
+    * max_dist_linear - a floating point number such that the distance threshold for each variant will be this proportion of its length 
+    * max_dist - a constant integer value such that the distance threshold for every variant will be equal to this value
+* Sequence identity: For a pair of insertions, in addition to checking distance, the actual content of the sequences can be taken into account by requiring their sequence identity to be above a certain threshold.  If the JASMINE_ID INFO field is present, then this value will be used for each individual variant.  Otherwise, the min_seq_id (default of 0, meaning no sequence identity filtering) will be used as the threshold for all variants.  By default, the Jaccard similarity of the two sequences based on 9-mer content is used, but some of the parameters below allow that to be changed.
+    * min_seq_id - the sequence identity threshold required for two insertions to be merged
+    * k_jaccard - the value of k used for representing sequences as kmer sets for Jaccard similarity calculation
+    * --use_edit_dist - use edit distance as the sequence identity measure instead of Jaccard distance
+
+### Preprocessing
+
+In addition to performing merging, there is a number of other functions that Jasmine can perform prior to the merging, all of which are optional.
+
+* Treating duplications as insertions: With some read technologies, due to their high error rate, there are cases where duplicatons are called as insertions because the sequence identity of the inserted sequence wasn't resolved precisely enough to align to the preceding portion of the reference.  This can be mitigated by taking all duplications and reframing them as insertion calls during merging, allowing them to merge with insertions and converting any applicable merged variants back to duplications afterwards.
+    * --dup_to_ins - perform this preprocessing step
+    * max_dup_length - leave any duplications above this length alone
+* Marking specific calls: A common use case of structural variant merging is to determine which variants are unique to each particular sample.  When doing so, it is often desirable to filter out variants which are present in other samples, even if their calls in other samples didn't fit the same read support or length requirements, but which still show some evidence.  One way of doing this is to obtain for each sample two separate callsets - a large, sensitive callset, as well as a smaller, specific callset.  Then, to get a callset unique to a given sample with high confidence, the merged results can be used by looking for variants which are supported by that sample's specific callset and none of the other samples' sensitive callsets.  Jasmine allows the user to mark the specific calls in each sample's callset based on length and read support requirements to avoid the need to produce two separate callsets where one is a subset of the other.
+    * --mark_specific - perform this preprocessing step
+    * spec_reads - the number of reads required to be supporting a variant for it to be considered a specific call
+    * spec_len - the minimum length of a variant for it to be considered a specific call
+* Iris for refining insertion sequences: In addition, Jasmine allows the user to run Iris, a program developed for more precisely resolving the sequences of insertion calls.  It is a separate repository which is used as an optional Jasmine submodule, and usage information for it can be found on its Github page.
+    * --run_iris - perform this preprocessing step
+    * iris_args - any optional command-line arguments that should be used for running Iris, separated by commas
+* --preprocess_only - run only the preprocessing and not the SV merging itself, which is particularly useful for generating finalized input files to be used in comparisons to other tools.
+
+### Additional Input Files
+
+* genome_file - the reference genome used when making the variant calls, required for pre-processing if running Iris or duplication-to-insertion conversion
+* bam_list - the list of BAM-format alignment files, in the same order as the corresponding VCF files in file_list, required for preprocessing if running Iris
+
+### Output Options
+
+* out_dir - the directory where intermediate files go, particularly the outputs of any preprocessing steps
+* min_support - the minimum number of variants which must be merged into an output variant for it to be output in the merged VCF file
+
+### System Options
+
+* threads - the number of threads to use for merging (any preprocessing steps' thread number should be specified separately as indicated above)
 
 ## Output Specification
 
