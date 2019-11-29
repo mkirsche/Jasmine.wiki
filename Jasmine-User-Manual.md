@@ -1,6 +1,6 @@
 # Jasmine User Manual
 
-Jasmine is a program for performing merging of structural variant calls across samples.  
+Jasmine is a program for merging structural variant calls across samples.  
 
 ## Input Requirements
 
