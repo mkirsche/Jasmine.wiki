@@ -1,6 +1,6 @@
 # User Manual
 
-THRIVER is a program for performing merging of structural variant calls across samples.  
+Jasmine is a program for performing merging of structural variant calls across samples.  
 
 ## Input Requirements
 
@@ -12,34 +12,34 @@ Each sample should have its variant calls defined in a VCF file (format 4.2 or l
 * The type of the variant (as an INFO field SVTYPE, or surrounded by <> in the ALT field)
 * The strand of the variant, if taking strand into account when merging, denoted by the STRANDS INFO field
 
-Once each sample has a VCF file in this format, the paths to all of these files should be listed on separate lines of a plain-text file, and this file should be passed to THRIVER with the file_list command line argument.  The other required command line argument, out_file, indicates the path of the merged VCF that will be produced.
+Once each sample has a VCF file in this format, the paths to all of these files should be listed on separate lines of a plain-text file, and this file should be passed to Jasmine with the file_list command line argument.  The other required command line argument, out_file, indicates the path of the merged VCF that will be produced.
 
 ## Optional Inputs
 
 There are a few optional INFO fields which can be included, if the user wants to modify parameters to the program on a per-variant basis:
-* THRIVER_DIST is the distance (defined below) around the variant with which the variant will try to merge.  A pair of variants can be merged if their distance falls within the distance threshold for either of the two variants (whichever threshold is higher).
-* THRIVER_ID is the sequence identity required for the variant to merge with another variant in the case that both are insertions and have sequences provided.  Similar to the distance threshold, only the less strict identity threshold of the two variants in a pair must be satisfied for them to be allowed to merge.
+* JASMINE_DIST is the distance (defined below) around the variant with which the variant will try to merge.  A pair of variants can be merged if their distance falls within the distance threshold for either of the two variants (whichever threshold is higher).
+* JASMINE_ID is the sequence identity required for the variant to merge with another variant in the case that both are insertions and have sequences provided.  Similar to the distance threshold, only the less strict identity threshold of the two variants in a pair must be satisfied for them to be allowed to merge.
 
 ## Optional Command Line Arguments
 
-THRIVER has a number of optional parameters to customize the merging for different use cases.  A list of them is below, and a summary of them can be viewed by running the program without any arguments.
+Jasmine has a number of optional parameters to customize the merging for different use cases.  A list of them is below, and a summary of them can be viewed by running the program without any arguments.
 * Merging Requirements: Constraints can be imposed on which pairs of variants are allowed to be merged, apart from looking at 
-    * Distance: Each variant is represented in 2-D space by its breakpoints (start, length).  The distance between two variants is equal to the Euclidean distance between their breakpoint representations.  If the THRIVER_DIST INFO field is present, then that value is used for each individual variant.  Otherwise, if max_dist_linear is specified, that value is used.  If not, the max_dist value is used, or its default value of 1000 if it is left unspecified.
+    * Distance: Each variant is represented in 2-D space by its breakpoints (start, length).  The distance between two variants is equal to the Euclidean distance between their breakpoint representations.  If the JASMINE_DIST INFO field is present, then that value is used for each individual variant.  Otherwise, if max_dist_linear is specified, that value is used.  If not, the max_dist value is used, or its default value of 1000 if it is left unspecified.
         * max_dist_linear - a floating point number such that the distance threshold for each variant will be this proportion of its length 
         * max_dist - a constant integer value such that the distance threshold for every variant will be equal to this value
-    * Sequence identity: For a pair of insertions, in addition to checking distance, the actual content of the sequences can be taken into account by requiring their sequence identity to be above a certain threshold.  If the THRIVER_ID INFO field is present, then this value will be used for each individual variant.  Otherwise, the min_seq_id (default of 0, meaning no sequence identity filtering) will be used as the threshold for all variants.  By default, the Jaccard similarity of the two sequences based on 9-mer content is used, but some of the parameters below allow that to be changed.
+    * Sequence identity: For a pair of insertions, in addition to checking distance, the actual content of the sequences can be taken into account by requiring their sequence identity to be above a certain threshold.  If the JASMINE_ID INFO field is present, then this value will be used for each individual variant.  Otherwise, the min_seq_id (default of 0, meaning no sequence identity filtering) will be used as the threshold for all variants.  By default, the Jaccard similarity of the two sequences based on 9-mer content is used, but some of the parameters below allow that to be changed.
         * min_seq_id - the sequence identity threshold required for two insertions to be merged
         * k_jaccard - the value of k used for representing sequences as kmer sets for Jaccard similarity calculation
         * --use_edit_dist - use edit distance as the sequence identity measure instead of Jaccard distance
-* Preprocessing: In addition to performing merging, there is a number of other functions that THRIVER can perform prior to the merging, all of which are optional.
+* Preprocessing: In addition to performing merging, there is a number of other functions that Jasmine can perform prior to the merging, all of which are optional.
     * Treating duplications as insertions: With some read technologies, due to their high error rate, there are cases where duplicatons are called as insertions because the sequence identity of the inserted sequence wasn't resolved precisely enough to align to the preceding portion of the reference.  This can be mitigated by taking all duplications and reframing them as insertion calls during merging, allowing them to merge with insertions and converting any applicable merged variants back to duplications afterwards.
         * --dup_to_ins - perform this preprocessing step
         * max_dup_length - leave any duplications above this length alone
-    * Marking specific calls: A common use case of structural variant merging is to determine which variants are unique to each particular sample.  When doing so, it is often desirable to filter out variants which are present in other samples, even if their calls in other samples didn't fit the same read support or length requirements, but which still show some evidence.  One way of doing this is to obtain for each sample two separate callsets - a large, sensitive callset, as well as a smaller, specific callset.  Then, to get a callset unique to a given sample with high confidence, the merged results can be used by looking for variants which are supported by that sample's specific callset and none of the other samples' sensitive callsets.  THRIVER allows the user to mark the specific calls in each sample's callset based on length and read support requirements to avoid the need to produce two separate callsets where one is a subset of the other.
+    * Marking specific calls: A common use case of structural variant merging is to determine which variants are unique to each particular sample.  When doing so, it is often desirable to filter out variants which are present in other samples, even if their calls in other samples didn't fit the same read support or length requirements, but which still show some evidence.  One way of doing this is to obtain for each sample two separate callsets - a large, sensitive callset, as well as a smaller, specific callset.  Then, to get a callset unique to a given sample with high confidence, the merged results can be used by looking for variants which are supported by that sample's specific callset and none of the other samples' sensitive callsets.  Jasmine allows the user to mark the specific calls in each sample's callset based on length and read support requirements to avoid the need to produce two separate callsets where one is a subset of the other.
         * --mark_specific - perform this preprocessing step
         * spec_reads - the number of reads required to be supporting a variant for it to be considered a specific call
         * spec_len - the minimum length of a variant for it to be considered a specific call
-    * Iris for refining insertion sequences: In addition, THRIVER allows the user to run Iris, a program developed for more precisely resolving the sequences of insertion calls.  It is a separate repository which is used as an optional THRIVER submodule, and usage information for it can be found on its Github page.
+    * Iris for refining insertion sequences: In addition, Jasmine allows the user to run Iris, a program developed for more precisely resolving the sequences of insertion calls.  It is a separate repository which is used as an optional Jasmine submodule, and usage information for it can be found on its Github page.
         * --run_iris - perform this preprocessing step
         * iris_args - any optional command-line arguments that should be used for running Iris, separated by commas
     * --preprocess_only - run only the preprocessing and not the SV merging itself, which is particularly for generating finalized input files to be used in comparisons to other tools.
@@ -57,7 +57,7 @@ THRIVER has a number of optional parameters to customize the merging for differe
 Each variant call in the merged VCF file that is produced has a number of INFO fields which get added in and indicate information about the variants which were merged to produce the call:
 * SUPP is the number of variants which were merged into this call
 * SUPP_VEC is a binary vector with a length equal to the number of samples, with a 1 in each position corresponding to a sample which contains a variant that got merged into this one.
-* SVMETHOD indicates the method used to merge the variants, and is equal to THRIVER for all output variants to distinguish them from calls produced by other merging software.
+* SVMETHOD indicates the method used to merge the variants, and is equal to Jasmine for all output variants to distinguish them from calls produced by other merging software.
 * IDLIST is the list of variant IDs which were merged to produce this call.  They are comma-separated, and appear in order of sample (i.e., variants which occur in samples listed earlier in the input file list are listed first).
 * END is the average end breakpoint of all variants which were merged
 * STARTVARIANCE is the variance of the start breakpoints of all variants which were merged.
