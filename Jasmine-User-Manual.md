@@ -28,7 +28,7 @@ Jasmine has a number of optional parameters to customize the merging for differe
 
 Constraints can be imposed on which pairs of variants are allowed to be merged.
 
-* __Distance__: Each variant is represented in 2-D space by its breakpoints (start, length).  The distance between two variants is equal to the Euclidean distance between their breakpoint representations.  If the *JASMINE_DIST* INFO field is present, then that value is used for each individual variant.  Otherwise, if *max_dist_linear* is specified, that value is used.  If not, the *max_dist* value is used, or its default value of 1000 if it is left unspecified.
+* __Distance__: Each variant is represented in 2-D space by its breakpoints (start, length).  The distance between two variants is equal to the Euclidean distance between their breakpoint representations.  If the *JASMINE_DIST* INFO field is present, then that value is used for each individual variant.  Otherwise, if *max_dist_linear* is specified, that value is used.  If not, the *max_dist* value is used, or its default value of 1000 if it is left unspecified.  If both *max_dist* and *max_dist_linear* are specified, then the linearly-scaled threshold will be used, unless for a particular variant this value is higher than *max_dist*, in which case it is set to *max_dist*.
     * *max_dist_linear* - a floating point number such that the distance threshold for each variant will be this proportion of its length 
     * *max_dist* - a constant integer value such that the distance threshold for every variant will be equal to this value
     * *kd_tree_norm* - the type of norm *p* to use in the variant distance metric.  The distance between two variants is defined as ``(|x distance|^p + |y distance|^p)^(1/p)``.  The default value is 2, which is equivalent to the Euclidean distance.  A value of 1 uses Manhattan distance instead.
@@ -42,7 +42,7 @@ Constraints can be imposed on which pairs of variants are allowed to be merged.
 
 In addition to performing merging, there is a number of other functions that Jasmine can perform prior to the merging, all of which are optional.
 
-* __Treating duplications as insertions__: With some read technologies, due to their high error rate, there are cases where duplicatons are called as insertions because the sequence identity of the inserted sequence wasn't resolved precisely enough to align to the preceding reference sequence.  This can be mitigated by taking all duplications and reframing them as insertion calls during merging, allowing them to merge with insertions, and then converting any merged variants representing duplications back to their original calls afterwards.
+* __Treating duplications as insertions__: With some read technologies, due to their high error rate, there are cases where duplications are called as insertions because the sequence identity of the inserted sequence wasn't resolved precisely enough to align to the preceding reference sequence.  This can be mitigated by taking all duplications and reframing them as insertion calls during merging, allowing them to merge with insertions, and then converting any merged variants representing duplications back to their original calls afterwards.
     * *--dup_to_ins* - perform this preprocessing step
     * *max_dup_length* - leave any duplications above this length alone
 
@@ -56,6 +56,10 @@ In addition to performing merging, there is a number of other functions that Jas
     * *iris_args* - any optional command-line arguments that should be used for running Iris, separated by commas
 
 * __--preprocess_only__ - run only the preprocessing and not the SV merging itself, which is particularly useful for generating finalized input files to be used in comparisons with other tools.
+
+### Post-processing
+
+* __--output_genotypes__ - output the genotypes in the final VCF file based on the genotypes in the input VCFs
 
 ### Additional Input Files
 
