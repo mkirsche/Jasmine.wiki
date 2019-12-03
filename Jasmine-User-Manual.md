@@ -32,11 +32,16 @@ Constraints can be imposed on which pairs of variants are allowed to be merged.
     * *max_dist_linear* - a floating point number such that the distance threshold for each variant will be this proportion of its length 
     * *max_dist* - a constant integer value such that the distance threshold for every variant will be equal to this value
     * *kd_tree_norm* - the type of norm *p* to use in the variant distance metric.  The distance between two variants is defined as ``(|x distance|^p + |y distance|^p)^(1/p)``.  The default value is 2, which is equivalent to the Euclidean distance.  A value of 1 uses Manhattan distance instead.
+    * *--use_end* - use the end breakpoint of each variant in place of its length
 
 * __Sequence identity__: For a pair of insertions, in addition to checking distance, the actual content of the sequences can be taken into account by requiring their sequence identity to be above a certain threshold.  If the *JASMINE_ID* INFO field is present, then this field's value will be used for each individual variant.  Otherwise, the *min_seq_id* (default of 0, meaning no sequence identity filtering) will be used as the threshold for all variants.  By default, the Jaccard similarity of the two sequences based on 9-mer content is used, but some of the parameters below allow that to be changed.
     * *min_seq_id* - the sequence identity threshold required for two insertions to be merged
     * *k_jaccard* - the value of *k* used for representing sequences as kmer sets for Jaccard similarity calculation
     * *--use_edit_dist* - use edit distance as the sequence identity measure instead of Jaccard distance
+
+* __Type and strand__: By default, only variants of the same type and strand can be merged, but these requirements can be lifted if the user wants to be able to merge variants with different values for these fields.
+    * *--ignore_strand* - don't require variants to have the same strand
+    * *--ignore_type* - don't require variants to have the same type
 
 ### Preprocessing
 
@@ -72,6 +77,8 @@ In addition to performing merging, there is a number of other functions that Jas
 * __out_dir__ - the directory where intermediate files go, particularly the outputs of any preprocessing steps
 
 * __min_support__ - the minimum number of variants which must be merged into an output variant for it to be output in the merged VCF file
+
+* __--keep_var_ids__ - make the ID of each output variant equal to that of the first variant merged into it rather than following the default behavior of changing the IDs to ensure uniqueness
 
 ### System Options
 
