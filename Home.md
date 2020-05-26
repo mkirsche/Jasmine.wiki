@@ -1,1 +1,1 @@
-User Manual: [here](https://github.com/mkirsche/Jasmine/wiki/User-Manual)
+User Manual: [here](https://github.com/mkirsche/Jasmine/wiki/Jasmine-User-Manual)
