@@ -43,6 +43,10 @@ Constraints can be imposed on which pairs of variants are allowed to be merged.
     * *--ignore_strand* - don't require variants to have the same strand
     * *--ignore_type* - don't require variants to have the same type
 
+* __Component requirements__: When considering whether or not to merge a pair of variants, the distance requirement by defaults applies only to that edge.  However, in some cases with many samples, it's possible for a chain of variants to all be joined together through edges between consecutive variants, resulting in a component in which some pairs of variants are far apart.  While this is not necessarily problematic, there are options to make merging requirements more strict.
+    * *--centroid_merging* - requires that the centroid of the points in every component is within the distance threshold for each variant
+    * *--clique_merging* - requires that all of the variants within each component are pairwise mergeable
+
 ### Preprocessing
 
 In addition to performing merging, there is a number of other functions that Jasmine can perform prior to the merging, all of which are optional.
@@ -61,6 +65,11 @@ In addition to performing merging, there is a number of other functions that Jas
     * *iris_args* - any optional command-line arguments that should be used for running Iris, separated by commas
 
 * __--preprocess_only__ - run only the preprocessing and not the SV merging itself, which is particularly useful for generating finalized input files to be used in comparisons with other tools.
+
+* __--normalize_type__ - convert the type of each variant to INS, DEL, DUP, INV, or TRA prior to processing to account for unusual type labels output by some variant callers
+
+* __--normalize_chrs__ - normalize the chromosome names to account for different datasets (particularly in human) which label the chromosome names with and without the "chr" prefix.
+    * *chr_norm_file* - by default, this converts the chromosome names according to the NCBI standard (1, 2, 3, ..., X, Y, MT), but the __chr_norm_file__ parameter can be used to pass a file where each line consists of a chromosome as well as a space-separated list of all aliases for that chromosome name which are present in the dataset.  
 
 ### Post-processing
 
